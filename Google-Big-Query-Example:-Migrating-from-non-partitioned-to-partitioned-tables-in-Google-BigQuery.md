@@ -6,7 +6,7 @@ This question describes a common problem: a company has a hit table that is grow
 
 The brute-force way to partition a non-partitioned table is to repeatedly query the table for anything matching a particular day and then save that data to a new table with the date suffix, ie. _20171201.
 
-The problem is the cost for this method is the cost of querying the full table's worth of data, multiplied by the number of days it needs to be partitioned into. For a 10 Terabyte table spanning three years, one SELECT * might cost $50. Hence, splitting the table into three years of daily partitions will cost $50*365*3 = $54,750
+The problem is the cost for this method is the cost of querying the full table's worth of data, multiplied by the number of days it needs to be partitioned into. For a 10 Terabyte table spanning three years, one SELECT * might cost $50. Hence, splitting the table into three years of daily partitions will cost $50\*365\*3 = $54,750
 
 A more cost-effective solution is to ARRAY_AGG the entire table into one record for each day. This requires one query over the table's data to ARRAY_AGG each day you are interested in, and then multiple UNNEST queries using a single query on a single column.
 
