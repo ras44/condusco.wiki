@@ -10,7 +10,7 @@ The problem is the cost for this method is the cost of querying the full table's
 
 A more cost-effective solution is to ARRAY_AGG the entire table into one record for each day. This requires one query over the table's data to ARRAY_AGG each day you are interested in, and then multiple UNNEST queries using a single query on a single column.
 
-This solution queries the full table's worth of data twice, instead of the number of days. That's a cost of $100, saving $54,650.
+This solution queries the full table's worth of data twice, instead of the number of days. That's a cost of $100, saving **$54,650**.
 
 Here is an implementation of the solution using condusco to automate both the query generation and the partitioning:
 
