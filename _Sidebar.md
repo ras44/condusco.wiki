@@ -1,7 +1,7 @@
 # Contents
 * [Home][home]
 * [Introduction][introduction]
-* [BigQuery][bigquery]
+* [BigQuery Examples][bigquery]
 
 [home]: https://github.com/ras44/condusco/wiki
 [introduction]: https://github.com/ras44/condusco/wiki/Introduction:-A-Story
