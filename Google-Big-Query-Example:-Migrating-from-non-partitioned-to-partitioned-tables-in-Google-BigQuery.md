@@ -1,18 +1,22 @@
-## Examples with BigQuery
+## Introduction
+Companies using Google BigQuery for production analytics often run into the following problem: the company has a large user hit table that spans many years. Since queries are billed based on the fields accessed, and not on the date-ranges queried, queries on the table are billed for all available days and are increasingly wasteful.
+
+A solution is to partition the table by date, so that users can query a particular range of dates; saving costs and decreasing query duration.  Partitioning an un-partitioned table can be expensive if done the brute-force way.  This article explores one cost-effective partitioning method, and uses the [condusco](https://github.com/ras44/condusco) R Package to automate the query generation and partitioning steps.
+
+
+## Migrating non-partitioned tables to partitioned tables in Google BigQuery
 
 Let's implement the accepted solution on StackOverflow for [migrating from non-partitioned to partitioned tables in Google BigQuery](https://stackoverflow.com/questions/38993877/migrating-from-non-partitioned-to-partitioned-tables).
 
-This question describes a common problem: a company has a hit table that is growing large. This makes queries on the table wasteful when they only reference a small number of days. BigQuery bills the customer for data accessed.  If the table were partitioned by day, the company's BigQuery users could query a particular range of days; saving costs and decreasing query duration.
-
 The brute-force way to partition a non-partitioned table is to repeatedly query the table for anything matching a particular day and then save that data to a new table with the date suffix, ie. _20171201.
 
-The problem is the cost for this method is the cost of querying the full table's worth of data, multiplied by the number of days it needs to be partitioned into. For a 10 Terabyte table spanning three years, one SELECT * might cost $50. Hence, splitting the table into three years of daily partitions will cost $50\*365\*3 = $54,750
+The problem is the cost for this method is the cost of querying the full table's worth of data, multiplied by the number of days it needs to be partitioned into. For a 10 Terabyte table spanning three years, one SELECT * might cost $50. Hence, splitting the table into three years of daily partitions will cost $50\*365\*3 = **$54,750**!
 
-A more cost-effective solution is to ARRAY_AGG the entire table into one record for each day. This requires one query over the table's data to ARRAY_AGG each day you are interested in, and then multiple UNNEST queries using a single query on a single column.
+The more cost-effective [solution](https://stackoverflow.com/questions/38993877/migrating-from-non-partitioned-to-partitioned-tables) described on StackOverflow is to ARRAY_AGG the entire table into one record for each day. This requires one query over the table's data to ARRAY_AGG each day you are interested in, and then multiple UNNEST queries using a single query on a single column.
 
 This solution queries the full table's worth of data twice, instead of the number of days. That's a cost of $100, saving **$54,650**.
 
-Here is an implementation of the solution using condusco to automate both the query generation and the partitioning:
+Here is an implementation of the solution using [condusco](https://github.com/ras44/condusco) to automate both the query generation and the partitioning:
 
 ```{r}
 library(whisker)
