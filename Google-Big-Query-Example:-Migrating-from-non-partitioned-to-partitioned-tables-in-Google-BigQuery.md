@@ -10,7 +10,7 @@ Let's implement the accepted solution on StackOverflow for [migrating from non-p
 
 The brute-force way to partition a non-partitioned table is to repeatedly query the table for anything matching a particular day and then save that data to a new table with the date suffix, ie. _20171201.
 
-The problem is the cost for this method is the cost of querying the full table's worth of data, multiplied by the number of days it needs to be partitioned into. For a 10 Terabyte table spanning three years, one SELECT * might cost $50. Hence, splitting the table into three years of daily partitions will cost $50\*365\*3 = **$54,750**!
+The problem is the cost for this method is the cost of querying the full table's worth of data, multiplied by the number of days it needs to be partitioned into. For a 10 Terabyte table spanning three years, one SELECT * might cost $50.  BigQuery charges $5 per TB accessed.  Hence, splitting the table into three years of daily partitions will cost $50\*365\*3 = **$54,750**!
 
 The more cost-effective [solution](https://stackoverflow.com/questions/38993877/migrating-from-non-partitioned-to-partitioned-tables) described on StackOverflow is to ARRAY_AGG the entire table into one record for each day. This requires one query over the table's data to ARRAY_AGG each day you are interested in, and then multiple UNNEST queries using a single query on a single column.
 
@@ -153,7 +153,6 @@ run_pipeline_gbq(
   project,
   use_legacy_sql = FALSE
 )
-
 
 
 ```
